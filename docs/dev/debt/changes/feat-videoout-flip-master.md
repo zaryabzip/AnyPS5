@@ -7,3 +7,7 @@
 ## change [sceVideoOutSubmitFlip](../../../core/libs/prx/libSceVideoOut/src/Buffer.cpp) (libSceVideoOut) throws for a `flipMode`
 
 - [sceVideoOutSubmitFlip](../../../core/libs/prx/libSceVideoOut/src/Buffer.cpp) (libSceVideoOut) throws for a `flipMode` below 1, of 7 or above 9 before it checks the buffer index; what the console returns for such a mode is not measured. Modes 8 and 9 are the slave and master modes of `sceVideoOutSetFlipMaster`: on a port whose link does not match the mode, `sceVideoOutSubmitFlip` and `sceVideoOutSubmitEopFlip` return 0x80290006 as KytyPS5 does, while a flip packet in a GPU command buffer throws, since no value can be returned there and the console's handling is not known. PPSA29866 passes the constant 8 at three call sites, each with buffer index -1
+
+## add Functional
+
+- [Rendering waits between a slave flip and its master flip](../../../core/libs/prx/libSceVideoOut/src/VideoOutDriver.cpp) (libSceVideoOut) - a rendering wait on a buffer waits for the flips of that buffer reserved before it, and a slave flip completes only with the next master flip. A command buffer that queues a slave flip of a buffer, then a rendering wait on that buffer, then the master flip, therefore never gets past the wait, because the master flip is queued behind it. Titles wait for a buffer before rendering into it, ahead of its flip, so this order should not occur; what a PS5 does with it is not measured.
